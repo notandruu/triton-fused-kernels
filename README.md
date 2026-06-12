@@ -73,6 +73,17 @@ make bench \
 
 The CSV reports median latency, p20/p80 latency, estimated bytes moved, achieved GB/s, percent of card DRAM peak, and speedup versus eager.
 
+## Expected A100 40GB Target Ranges
+
+The current implementation is designed around the following conservative A100 40GB target ranges before final measurement on the pinned GPU:
+
+| Op | Target DRAM Peak | Target Speedup vs Eager | Comparison Shape Notes |
+| --- | ---: | ---: | --- |
+| RMSNorm | ~70-80% | ~1.6-2.4x | Match Inductor around `4096x4096`; beat it on awkward long rows such as `2048x2049` and `8192x8193` |
+| Safe softmax | ~55-70% | ~1.6-2.4x | Match Inductor around `4096x4096`; beat it on awkward long rows such as `2048x2049` and `8192x8193` |
+
+The expected TorchInductor gap on favorable awkward shapes is ~8-15%, with the codegen explanation centered on `BLOCK_SIZE`, `num_warps`, and reduction structure. Use the benchmark CSV plus Nsight Compute reports to replace ranges with exact measured values for the final writeup.
+
 ## TorchInductor Codegen
 
 Capture the generated Triton source for the same eager definitions used in the benchmark:

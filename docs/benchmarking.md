@@ -27,3 +27,16 @@ make plots
 Prioritize larger shapes when drawing bandwidth conclusions because launch overhead dominates small rows. Compare hand-written Triton and Inductor at the same shape first, then use eager speedup to explain the fusion benefit.
 
 When Inductor is faster, inspect its generated Triton before tuning. When the hand-written kernel is faster, verify the gap in Nsight Compute and tie the explanation to a concrete implementation choice.
+
+## A100 40GB Target Ranges
+
+Use these conservative ranges to sanity-check the first A100 40GB run:
+
+| Op | DRAM Peak Target | Speedup vs Eager Target |
+| --- | ---: | ---: |
+| RMSNorm | ~70-80% | ~1.6-2.4x |
+| Safe softmax | ~55-70% | ~1.6-2.4x |
+
+Expected TorchInductor comparison: match around `4096x4096`, beat on awkward long-row shapes such as `2048x2049` and `8192x8193`, and trace an ~8-15% favorable gap to `BLOCK_SIZE`, `num_warps`, or reduction structure.
+
+Finalize the public numbers from `bench/results/bench.csv` and matching `profiles/results/*.ncu-rep` exports.
