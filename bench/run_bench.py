@@ -10,6 +10,7 @@ import triton
 
 from bench.bytes import bytes_for_case, gbs
 from bench.config import DEFAULT_DTYPES, BenchCase, expand_cases, parse_shapes
+from kernels.cuda_rmsnorm import rms_norm_cuda_forward
 from kernels.rmsnorm import rms_norm_forward
 from kernels.softmax import safe_softmax_forward
 
@@ -19,6 +20,12 @@ DTYPE_MAP = {
     "fp16": torch.float16,
     "bf16": torch.bfloat16,
 }
+
+
+def backends_for_case(case: BenchCase) -> tuple[str, ...]:
+    if case.op == "rmsnorm":
+        return ("eager", "inductor", "triton", "cuda_cpp")
+    return ("eager", "inductor", "triton")
 
 
 def eager_rmsnorm(x, weight):
@@ -48,6 +55,8 @@ def make_callable(case: BenchCase, backend: str, inputs: tuple[torch.Tensor, ...
     if case.op == "rmsnorm":
         if backend == "triton":
             return lambda: rms_norm_forward(inputs[0], inputs[1])
+        if backend == "cuda_cpp":
+            return lambda: rms_norm_cuda_forward(inputs[0], inputs[1])
         if backend == "eager":
             return lambda: eager_rmsnorm(inputs[0], inputs[1])
         if backend == "inductor":
@@ -90,7 +99,7 @@ def run_case(case: BenchCase, args) -> list[dict[str, object]]:
     records = []
     eager_ms = None
 
-    for backend in ("eager", "inductor", "triton"):
+    for backend in backends_for_case(case):
         fn = make_callable(case, backend, inputs)
         median_ms, p20_ms, p80_ms = bench_callable(fn, args.warmup, args.rep)
         dram_gbs = gbs(bytes_moved, median_ms)
