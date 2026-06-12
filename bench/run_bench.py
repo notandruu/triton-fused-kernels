@@ -10,7 +10,6 @@ import triton
 
 from bench.bytes import bytes_for_case, gbs
 from bench.config import DEFAULT_DTYPES, BenchCase, expand_cases, parse_shapes
-from kernels.references import rms_norm_reference, safe_softmax_reference
 from kernels.rmsnorm import rms_norm_forward
 from kernels.softmax import safe_softmax_forward
 
@@ -23,11 +22,13 @@ DTYPE_MAP = {
 
 
 def eager_rmsnorm(x, weight):
-    return rms_norm_reference(x, weight)
+    x_f32 = x.float()
+    rstd = torch.rsqrt(x_f32.pow(2).mean(dim=-1, keepdim=True) + 1e-6)
+    return (x_f32 * rstd * weight.float()).to(dtype=x.dtype)
 
 
 def eager_softmax(x):
-    return safe_softmax_reference(x)
+    return torch.softmax(x.float(), dim=-1).to(dtype=x.dtype)
 
 
 def make_inputs(case: BenchCase):
