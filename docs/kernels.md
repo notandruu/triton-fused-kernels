@@ -21,6 +21,8 @@ dweight = sum_rows(dy * x * rstd)
 
 `dx` is computed per row. `dweight` is reduced across row blocks with fp32 atomics, then cast to the weight dtype returned to autograd.
 
+The CUDA C++ RMSNorm baseline implements forward only. It uses one CUDA block per row, 256 threads, a warp/block reduction for `sum(x^2)`, fp32 accumulation, and a second loop to write normalized output. The wrapper flattens leading dimensions so the CUDA baseline is benchmarked over the same logical rows as the Triton kernel.
+
 ## Safe Softmax
 
 Softmax is computed over the final dimension with a max-subtracted denominator:

@@ -16,6 +16,7 @@ Keep the environment report with the benchmark CSV and Nsight Compute exports.
 ```bash
 python -m profiles.run_ncu --op rmsnorm --backend triton --shape 4096x4096 --dtype fp16
 python -m profiles.run_ncu --op rmsnorm --backend inductor --shape 4096x4096 --dtype fp16
+python -m profiles.run_ncu --op rmsnorm --backend cuda_cpp --shape 4096x4096 --dtype fp16
 ```
 
 ## Softmax Pair

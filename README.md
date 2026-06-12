@@ -7,12 +7,13 @@ The project targets a pinned NVIDIA CUDA machine. The default workflow assumes a
 ## What Is Implemented
 
 - Fused RMSNorm forward and backward over the final dimension
+- CUDA C++ RMSNorm forward baseline for lower-level comparison
 - Fused safe softmax forward and backward over the final dimension
 - fp32 accumulation for fp32, fp16, and bf16 inputs
 - Masked loads for non-power-of-two feature dimensions
 - Looped reductions for feature dimensions larger than one Triton tile
 - Correctness sweeps against PyTorch eager and autograd
-- Three-way benchmark harness: hand-written Triton, eager PyTorch, TorchInductor
+- Benchmark harness: hand-written Triton, CUDA C++ RMSNorm, eager PyTorch, TorchInductor
 - Nsight Compute scripts for Speed of Light, occupancy, memory workload, and scheduler/stall analysis
 
 ## Environment
@@ -73,6 +74,8 @@ make bench \
 
 The CSV reports median latency, p20/p80 latency, estimated bytes moved, achieved GB/s, percent of card DRAM peak, and speedup versus eager.
 
+For RMSNorm, the benchmark includes `cuda_cpp` as a fourth backend. That CUDA C++ baseline uses one CUDA block per row with 256 threads, fp32 accumulation, same-dtype fp32/fp16/bf16 input and weight tensors, tail-safe feature loops, and support for feature dimensions larger than one CUDA block.
+
 ## Expected A100 40GB Target Ranges
 
 The current implementation is designed around the following conservative A100 40GB target ranges before final measurement on the pinned GPU:
@@ -96,7 +99,7 @@ Inspect the emitted kernels for `BLOCK_SIZE`, `num_warps`, reduction structure, 
 
 ## Nsight Compute
 
-Profile hand-written and Inductor kernels for the same shape:
+Profile hand-written Triton, TorchInductor, and CUDA C++ kernels for the same RMSNorm shape:
 
 ```bash
 make profile-rmsnorm
@@ -116,6 +119,7 @@ Use matching `op/backend/shape/dtype` pairs so the analysis attributes differenc
 
 ```text
 kernels/        Triton RMSNorm and safe softmax implementations
+cuda/           CUDA C++ RMSNorm extension source
 tests/          CUDA correctness and benchmark-accounting tests
 bench/          do_bench runner, Inductor capture, CSV plotting
 profiles/       Nsight Compute smoke check and profile runner

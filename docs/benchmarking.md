@@ -13,6 +13,7 @@ make plots
 - `eager`: PyTorch eager implementation from `kernels.references`
 - `inductor`: `torch.compile(..., fullgraph=True, dynamic=False)` on the same eager function
 - `triton`: hand-written kernels from `kernels.rmsnorm` and `kernels.softmax`
+- `cuda_cpp`: hand-written CUDA C++ RMSNorm forward baseline
 
 ## CSV Columns
 
