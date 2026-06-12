@@ -17,7 +17,7 @@ SECTIONS = [
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Profile one fused-kernel target with Nsight Compute.")
     parser.add_argument("--op", choices=["rmsnorm", "softmax"], required=True)
-    parser.add_argument("--backend", choices=["triton", "inductor"], required=True)
+    parser.add_argument("--backend", choices=["triton", "inductor", "cuda_cpp"], required=True)
     parser.add_argument("--shape", required=True)
     parser.add_argument("--dtype", choices=["fp32", "fp16", "bf16"], default="fp16")
     parser.add_argument("--iters", type=int, default=25)

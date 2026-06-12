@@ -28,6 +28,7 @@ capture-inductor:
 profile-rmsnorm:
 	$(PYTHON) -m profiles.run_ncu --op rmsnorm --backend triton --shape 4096x4096 --dtype fp16
 	$(PYTHON) -m profiles.run_ncu --op rmsnorm --backend inductor --shape 4096x4096 --dtype fp16
+	$(PYTHON) -m profiles.run_ncu --op rmsnorm --backend cuda_cpp --shape 4096x4096 --dtype fp16
 
 profile-softmax:
 	$(PYTHON) -m profiles.run_ncu --op softmax --backend triton --shape 4096x4096 --dtype fp16
