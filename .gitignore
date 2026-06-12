@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+bench/results/
+profiles/results/
+torch_compile_debug/
+
+*.ncu-rep
+*.sqlite
