@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=75.8.0", "wheel>=0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "triton-fused-kernels"
+version = "0.1.0"
+description = "Hand-written Triton kernels for RMSNorm and safe softmax with correctness, benchmark, and profiling harnesses."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "torch==2.6.0",
+  "triton==3.2.0",
+  "pandas==2.2.3",
+  "matplotlib==3.10.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.3.4"]
+
+[tool.setuptools]
+packages = ["kernels", "bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
