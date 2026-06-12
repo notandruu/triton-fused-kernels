@@ -11,7 +11,7 @@ def pytest_configure(config):
 
 def require_cuda():
     if not torch.cuda.is_available():
-        pytest.skip("CUDA GPU is required")
+        pytest.skip("CUDA GPU is required", allow_module_level=True)
 
 
 def dtype_ids(dtype):
