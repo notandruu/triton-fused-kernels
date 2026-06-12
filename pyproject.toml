@@ -19,7 +19,7 @@ dependencies = [
 test = ["pytest==8.3.4"]
 
 [tool.setuptools]
-packages = ["kernels", "bench"]
+packages = ["kernels", "bench", "profiles", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
